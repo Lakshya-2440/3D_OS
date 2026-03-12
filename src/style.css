@@ -1,0 +1,354 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Rajdhani:wght@500;700&display=swap');
+
+:root {
+  --neon-pink: #ff00ff;
+  --neon-blue: #00ffff;
+  --neon-purple: #ae00ff;
+  --dark-bg: #0a0014;
+  --glass-border: rgba(255, 0, 255, 0.55);
+  --navbar-h: 48px;
+  --depth: 450px; /* how deep the room is */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #000;
+  overflow: hidden;
+  color: #fff;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ── NAVBAR ────────────────────────────────────────── */
+.global-navbar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: var(--navbar-h);
+  background: rgba(5, 0, 15, 0.95);
+  border-bottom: 2px solid var(--neon-pink);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  gap: 12px;
+  box-shadow: 0 0 28px rgba(255, 0, 255, 0.3);
+  backdrop-filter: blur(16px);
+}
+
+.logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--neon-pink);
+  text-shadow: 0 0 14px var(--neon-pink);
+  letter-spacing: 2px;
+}
+
+.global-address-bar {
+  display: flex;
+  flex: 1;
+  max-width: 700px;
+  gap: 8px;
+}
+
+.global-address-bar input {
+  flex: 1;
+  background: rgba(255,255,255,.06);
+  border: 1px solid var(--neon-blue);
+  border-radius: 16px;
+  color: #fff;
+  padding: 6px 18px;
+  font-family: monospace;
+  font-size: 13px;
+  outline: none;
+  transition: .25s;
+}
+.global-address-bar input:focus {
+  background: rgba(255,255,255,.13);
+  box-shadow: 0 0 10px var(--neon-blue);
+  border-color: #fff;
+}
+
+#screen-selector {
+  background: rgba(0,0,0,.7);
+  border: 1px solid var(--neon-blue);
+  border-radius: 16px;
+  color: #fff;
+  padding: 6px 28px 6px 12px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='cyan' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 13px;
+}
+#screen-selector option { background: #0a0014; }
+
+.global-address-bar button {
+  background: var(--neon-blue);
+  color: #000;
+  border: none;
+  border-radius: 16px;
+  padding: 0 20px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: .2s;
+  box-shadow: 0 0 10px var(--neon-blue);
+}
+.global-address-bar button:hover {
+  background: #fff;
+  box-shadow: 0 0 20px #fff;
+}
+
+.navbar-help {
+  margin-left: auto;
+  font-family: 'Rajdhani', sans-serif;
+  color: var(--neon-blue);
+  font-size: 13px;
+  opacity: .65;
+  white-space: nowrap;
+}
+
+/* ── 3D SCENE ─────────────────────────────────────── */
+/* 
+  The scene provides perspective. We look INTO the room.
+  The room container fills the viewport and uses preserve-3d.
+  Each wall is positioned so it forms an inward-facing open box:
+    - Front wall is pushed BACK by --depth
+    - Left/Right walls fold inward from the left/right edges
+    - Top/Bottom walls fold inward from the top/bottom edges
+  Result: all 5 walls visible at once, like the reference image.
+*/
+.scene {
+  position: fixed;
+  top: var(--navbar-h);
+  left: 0;
+  width: 100vw;
+  height: calc(100vh - var(--navbar-h));
+  perspective: 800px;
+  perspective-origin: 50% 50%;
+  background: radial-gradient(ellipse at center, #1a0033, #050008);
+}
+
+.room {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .1s ease-out;
+}
+
+/* ── FACES ─────────────────────────────────────────── */
+.face {
+  position: absolute;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--glass-border);
+  box-shadow:
+    inset 0 0 60px rgba(174, 0, 255, .15),
+    0 0 20px rgba(255, 0, 255, .2);
+  background: rgba(15, 0, 30, 0.5);
+  cursor: pointer;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.face:hover {
+  border-color: var(--neon-blue);
+  box-shadow:
+    inset 0 0 60px rgba(0, 255, 255, .2),
+    0 0 30px rgba(0, 255, 255, .35);
+}
+
+.face-label {
+  height: 22px;
+  min-height: 22px;
+  background: linear-gradient(90deg, rgba(174,0,255,.3), rgba(255,0,255,.2));
+  color: var(--neon-blue);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--glass-border);
+  text-shadow: 0 0 8px var(--neon-blue);
+}
+
+.browser-frame {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: #111;
+  pointer-events: none;
+}
+
+/* ── FOCUS OVERLAY ─────────────────────────────────── */
+.focus-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.92);
+  backdrop-filter: blur(14px);
+  flex-direction: column;
+  align-items: stretch;
+}
+.focus-overlay.active {
+  display: flex;
+}
+
+.focus-toolbar {
+  height: 42px;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  background: rgba(5, 0, 15, 0.95);
+  border-bottom: 2px solid var(--neon-pink);
+  box-shadow: 0 0 20px rgba(255, 0, 255, 0.25);
+}
+
+.focus-toolbar .focus-label {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--neon-blue);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px var(--neon-blue);
+}
+
+.focus-toolbar .focus-url {
+  flex: 1;
+  font-family: monospace;
+  font-size: 12px;
+  color: rgba(255,255,255,.5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.focus-toolbar .focus-close {
+  background: transparent;
+  border: 1px solid var(--neon-pink);
+  border-radius: 8px;
+  color: var(--neon-pink);
+  padding: 4px 16px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.25s;
+  letter-spacing: 1px;
+}
+.focus-toolbar .focus-close:hover {
+  background: var(--neon-pink);
+  color: #000;
+  box-shadow: 0 0 16px var(--neon-pink);
+}
+
+.focus-overlay iframe {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: #111;
+}
+
+/* ── CLICK HINT on faces ──────────────────────────── */
+.face::after {
+  content: '▶ CLICK TO OPEN';
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--neon-blue);
+  text-shadow: 0 0 10px var(--neon-blue);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  background: rgba(0,0,0,0.6);
+  padding: 4px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(0,255,255,0.3);
+}
+.face:hover::after {
+  opacity: 1;
+}
+
+/* ────────────────────────────────────────────────────
+   ROOM GEOMETRY — 5 inward-facing walls
+   The "room" fills the viewport. We see all 5 walls.
+   
+   FRONT:  pushed back by --depth, fills full width/height
+   LEFT:   attached to left edge, folds inward (rotateY 90°)
+   RIGHT:  attached to right edge, folds inward (rotateY -90°)
+   TOP:    attached to top edge, folds inward (rotateX -90°)
+   BOTTOM: attached to bottom edge, folds inward (rotateX 90°)
+   ──────────────────────────────────────────────────── */
+
+/* FRONT — the back wall of the room */
+.front {
+  width: 100%;
+  height: 100%;
+  top: 0; left: 0;
+  transform: translateZ(calc(var(--depth) * -1));
+}
+
+/* LEFT — hinges from left edge, folds 90° into the room */
+.left {
+  width: var(--depth);
+  height: 100%;
+  top: 0;
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+/* RIGHT — hinges from right edge, folds 90° into the room */
+.right {
+  width: var(--depth);
+  height: 100%;
+  top: 0;
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+}
+
+/* TOP — hinges from top edge, folds 90° into the room */
+.top {
+  width: 100%;
+  height: var(--depth);
+  top: 0;
+  left: 0;
+  transform-origin: center top;
+  transform: rotateX(-90deg);
+}
+
+/* BOTTOM — hinges from bottom edge, folds 90° into the room */
+.bottom {
+  width: 100%;
+  height: var(--depth);
+  bottom: 0;
+  left: 0;
+  transform-origin: center bottom;
+  transform: rotateX(90deg);
+}
